@@ -17,7 +17,7 @@ export function CatalogImageUpload({
   description = "JPG, PNG o WebP. Opcional.",
   value,
   onChange,
-  kind = "product",
+  kind: _kind = "product",
 }: {
   businessId: string
   label?: string
@@ -26,6 +26,7 @@ export function CatalogImageUpload({
   onChange: (url: string | null) => void
   kind?: CatalogMediaKind
 }) {
+  void _kind
   const inputId = useId()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -41,7 +42,7 @@ export function CatalogImageUpload({
     setError(null)
     try {
       const { path, token, publicUrl } = await createMediaUploadUrl(businessId, {
-        kind,
+        kind: "gallery",
         contentType: file.type as "image/jpeg" | "image/png" | "image/webp",
       })
       const uploaded = await supabase.storage.from("business-media").uploadToSignedUrl(path, token, file)

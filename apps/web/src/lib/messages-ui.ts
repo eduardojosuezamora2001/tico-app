@@ -8,6 +8,7 @@ import {
   type ChatOrderPayload,
   type Conversation,
   type Message,
+  type OrderFulfillmentStage,
 } from "@workspace/shared"
 
 import type { CartLine } from "@/stores/cart-store"
@@ -208,7 +209,7 @@ export function orderStepsFromOrder(order: ChatOrder | ChatOrderPayload): OrderS
       id: "prep",
       label: "En preparación",
       state: prepState,
-      at: prepState === "pending" ? null : (decidedAt ?? createdAt),
+      at: decidedAt ?? createdAt,
     },
     {
       id: "ready",
@@ -235,7 +236,7 @@ export function orderStepsFromOrder(order: ChatOrder | ChatOrderPayload): OrderS
 export function orderStatusLabel(order: ChatOrder | ChatOrderPayload) {
   if (order.status === "pending") return "Esperando confirmación"
   if (order.status === "denied") return "Denegado"
-  const stage = orderFulfillmentStage(order)
+  const stage = (orderFulfillmentStage(order) ?? null) as OrderFulfillmentStage | null
   return orderStageLabel(stage) ?? "En preparación"
 }
 

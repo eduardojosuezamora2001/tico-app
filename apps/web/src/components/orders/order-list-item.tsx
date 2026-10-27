@@ -75,7 +75,7 @@ export function OrderListItemCard({
   }
 
   async function advance() {
-    if (!nextStage) return
+    if (nextStage !== "ready" && nextStage !== "delivered") return
     setPending(true)
     setError(null)
     try {

@@ -303,7 +303,7 @@ export function BusinessPage() {
 
                   <div className="min-w-0">
                     <TabsContent value="oferta">
-                      <ListFilter
+                      <ListFilter<Offer | Service>
                         placeholder="Buscar producto, servicio o plato"
                         lead={canOrder ? <OrderBar business={business} lines={cartLines} sticky /> : null}
                         lists={[
@@ -315,7 +315,13 @@ export function BusinessPage() {
                             text: (item) => `${item.name} ${item.description ?? ""}`,
                             group: (item) => item.category,
                             render: (items) => (
-                              <OrderBoard business={business} offers={items} empty="" heading="Productos" hideChrome />
+                              <OrderBoard
+                                business={business}
+                                offers={items as Offer[]}
+                                empty=""
+                                heading="Productos"
+                                hideChrome
+                              />
                             ),
                           },
                           {
@@ -325,7 +331,7 @@ export function BusinessPage() {
                             items: services,
                             text: (item) => `${item.name} ${item.description ?? ""} ${item.category ?? ""}`,
                             group: (item) => item.category,
-                            render: (items) => <ServiceList services={items} />,
+                            render: (items) => <ServiceList services={items as Service[]} />,
                           },
                           {
                             id: "menu",
@@ -335,7 +341,13 @@ export function BusinessPage() {
                             text: (item) => `${item.name} ${item.description ?? ""}`,
                             group: (item) => item.category,
                             render: (items) => (
-                              <OrderBoard business={business} offers={items} empty="" heading="Menú" hideChrome />
+                              <OrderBoard
+                                business={business}
+                                offers={items as Offer[]}
+                                empty=""
+                                heading="Menú"
+                                hideChrome
+                              />
                             ),
                           },
                         ]}

@@ -90,7 +90,7 @@ export function OrderMessageCard({
   }
 
   async function advanceStage() {
-    if (!nextStage) return
+    if (nextStage !== "ready" && nextStage !== "delivered") return
     setPending(true)
     setError(null)
     try {

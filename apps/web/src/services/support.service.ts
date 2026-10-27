@@ -66,19 +66,27 @@ export async function listSupportMessages(threadId: string) {
 export async function listSupportThreadsForAdmin() {
   const { data, error } = await supabase
     .from("support_threads")
-    .select(
-      "id, user_id, status, assignee_admin_id, last_text, last_at, users!support_threads_user_id_fkey(email, full_name)",
-    )
+    .select("id, user_id, status, assignee_admin_id, last_text, last_at")
     .order("last_at", { ascending: false })
     .limit(100)
   if (error) throw error
 
-  const threads = (data ?? []).map((row) => {
-    const userRaw = row.users as
-      | { email: string; full_name: string | null }
-      | { email: string; full_name: string | null }[]
-      | null
-    const user = Array.isArray(userRaw) ? userRaw[0] : userRaw
+  const rows = data ?? []
+  const userIds = [...new Set(rows.map((row) => row.user_id))]
+  const usersById = new Map<string, { email: string; full_name: string | null }>()
+  if (userIds.length > 0) {
+    const { data: users, error: usersError } = await supabase
+      .from("users")
+      .select("id, email, full_name")
+      .in("id", userIds)
+    if (usersError) throw usersError
+    for (const user of users ?? []) {
+      usersById.set(user.id, { email: user.email, full_name: user.full_name })
+    }
+  }
+
+  const threads = rows.map((row) => {
+    const user = usersById.get(row.user_id)
     return {
       ...mapThread(row),
       userEmail: user?.email ?? null,
