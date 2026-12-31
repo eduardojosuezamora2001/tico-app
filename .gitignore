@@ -35,3 +35,7 @@ tmp-mx-jal-colony-batches/
 
 # typescript
 *.tsbuildinfo
+
+# Cloudflare build and local bindings
+.cloudflare/
+.dev.vars*

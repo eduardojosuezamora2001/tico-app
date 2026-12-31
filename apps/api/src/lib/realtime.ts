@@ -2,14 +2,20 @@ import type { Server } from "socket.io"
 
 import { supabaseAdmin } from "./supabase.js"
 
-let io: Server | null = null
+let publish: ((userId: string, event: string, payload: unknown) => void) | undefined
+
+export function setPublisher(send: NonNullable<typeof publish>) {
+  publish = send
+}
 
 export function setIo(server: Server) {
-  io = server
+  setPublisher((userId, event, payload) => {
+    server.to(`user:${userId}`).emit(event, payload)
+  })
 }
 
 export function emitToUser(userId: string, event: string, payload: unknown) {
-  io?.to(`user:${userId}`).emit(event, payload)
+  publish?.(userId, event, payload)
 }
 
 export async function socketUserId(token: unknown): Promise<string | null> {

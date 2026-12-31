@@ -5,6 +5,7 @@ import { z } from "zod"
  * al navegador). Se validan al arrancar para fallar rapido en desarrollo.
  */
 const envSchema = z.object({
+  VITE_REALTIME_TRANSPORT: z.enum(["socket.io", "websocket"]).default("socket.io"),
   VITE_API_URL: z.url().default("http://localhost:3001"),
   VITE_SUPABASE_URL: z.url(),
   VITE_SUPABASE_PUBLISHABLE_KEY: z.string().min(1),

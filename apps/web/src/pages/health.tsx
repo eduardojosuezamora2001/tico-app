@@ -40,7 +40,7 @@ async function fetchServerHealth(): Promise<HealthView> {
         reason: "proxy_unreachable",
         message: err instanceof Error ? err.message : "Sin conexión al proxy de health",
       },
-      detail: "No se pudo contactar el webhook de n8n",
+      detail: "No se pudo contactar el servicio de salud",
     }
   }
 }
@@ -67,7 +67,7 @@ export function HealthPage() {
         </Link>
       </div>
       <p className="text-muted-foreground">
-        Consulta puntual vía n8n (<code className="text-foreground">{env.VITE_SERVER_HEALTH_URL}</code>).
+        Estado de la API (<code className="text-foreground">{env.VITE_SERVER_HEALTH_URL}</code>).
         No hay monitoreo periódico.
       </p>
 

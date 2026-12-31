@@ -30,7 +30,8 @@ export function useOnlineUsers() {
           return next
         })
       }
-      const hello = () => socket.emit("presence:hello")
+      const hello = () =>
+        "hello" in socket ? socket.hello() : socket.emit("presence:hello")
       socket.on("presence:state", onState)
       socket.on("presence", onPresence)
       socket.on("connect", hello)

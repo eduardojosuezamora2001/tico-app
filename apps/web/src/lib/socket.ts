@@ -1,14 +1,18 @@
 import { io, type Socket } from "socket.io-client"
 
+import { WorkerSocket } from "./worker-socket"
 import { env } from "@/lib/env"
 import { supabase } from "@/lib/supabase"
 
-let socket: Socket | null = null
-let opening: Promise<Socket | null> | null = null
+type ChatSocket = Socket | WorkerSocket
 
-function socketToken(current: Socket) {
+let socket: ChatSocket | null = null
+let opening: Promise<ChatSocket | null> | null = null
+
+function socketToken(current: ChatSocket) {
   const auth = current.auth
-  if (auth && typeof auth === "object" && "token" in auth) return String(auth.token)
+  if (auth && typeof auth === "object" && "token" in auth)
+    return String(auth.token)
   return undefined
 }
 
@@ -17,7 +21,7 @@ async function accessToken() {
   return data.session?.access_token ?? null
 }
 
-async function openSocket(): Promise<Socket | null> {
+async function openSocket(): Promise<ChatSocket | null> {
   const token = await accessToken()
   if (!token) {
     socket?.disconnect()
@@ -26,14 +30,20 @@ async function openSocket(): Promise<Socket | null> {
   }
 
   if (!socket) {
-    socket = io(env.VITE_API_URL, { auth: { token } })
+    socket =
+      env.VITE_REALTIME_TRANSPORT === "websocket"
+        ? new WorkerSocket(token)
+        : io(env.VITE_API_URL, { auth: { token } })
     return socket
   }
 
   if (socketToken(socket) !== token) {
     socket.auth = { token }
-    socket.disconnect()
-    socket.connect()
+    if ("hello" in socket) socket.connection.reconnect()
+    else {
+      socket.disconnect()
+      socket.connect()
+    }
   } else if (!socket.connected) {
     socket.connect()
   }
@@ -42,7 +52,7 @@ async function openSocket(): Promise<Socket | null> {
 }
 
 /** Una sola conexión compartida. No reemplaza el socket: los listeners sobreviven reconexiones y renovación de token. */
-export function chatSocket(): Promise<Socket | null> {
+export function chatSocket(): Promise<ChatSocket | null> {
   if (!opening) {
     opening = openSocket().finally(() => {
       opening = null

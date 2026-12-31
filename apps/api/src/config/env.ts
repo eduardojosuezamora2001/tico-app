@@ -12,8 +12,10 @@ import { config as loadDotenv } from "dotenv"
 import { z } from "zod"
 
 // apps/api/src/config -> raiz del monorepo
-const monorepoRoot = resolve(fileURLToPath(import.meta.url), "../../../../..")
-loadDotenv({ path: resolve(monorepoRoot, ".env"), quiet: true })
+if (!process.versions.workerd) {
+  const monorepoRoot = resolve(fileURLToPath(import.meta.url), "../../../../..")
+  loadDotenv({ path: resolve(monorepoRoot, ".env"), quiet: true })
+}
 
 const envSchema = z.object({
   NODE_ENV: z
